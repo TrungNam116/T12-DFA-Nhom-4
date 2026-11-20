@@ -1,0 +1,46 @@
+@font-face {
+  font-family: 'TP Han Zi';
+  src: url('../assets/fonts/tp-han-zi.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VL Emphatic';
+  src: url('../assets/fonts/vl-emphatic.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VL Emphatic';
+  src: url('../assets/fonts/vl-emphatic-italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f3f3f3;
+  --sheet: #fff;
+  --toolbar: #ececec;
+  --ink: #141414;
+  --secondary: #454545;
+  --muted: #5a5a5a;
+  --line: #ccc;
+  --line-control: #929292;
+  --ink-a: #161616;
+  --tint-a: #eee;
+  --ink-b: #454545;
+  --tint-b: #e8e8e8;
+  --ok: #186242;
+  --tint-ok: #e8f3ec;
+  --no: #a62639;
+  --tint-no: #fbe8eb;
+  --dead: #595959;
+  --serif: 'TP Han Zi', Georgia, serif;
+  --sans: 'VL Emphatic', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23,1,0.32,1);
+}

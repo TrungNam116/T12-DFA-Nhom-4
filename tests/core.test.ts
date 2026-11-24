@@ -5,10 +5,12 @@ import { benchmarkCases } from '../src/core/benchmark';
 import { compareDfas } from '../src/core/compare';
 import { formatWord } from '../src/core/dfa';
 import { categories, cycle, machine, samples, unary } from '../src/core/fixtures';
+import { grammarToDfa } from '../src/core/grammarToDfa';
 import { parseJflap, serializeJflap } from '../src/core/jflap';
 import { normalizePair } from '../src/core/normalize';
 import { regexPairToDfas, regexToDfa } from '../src/core/regexToDfa';
 import { simulateDFA } from '../src/core/simulate';
+import { formatTapeInput, readTapeWord } from '../src/core/tapeInput';
 import { parseDfaJson, validateDFA } from '../src/core/validator';
 
 for (const category of categories) describe(category, () => {
@@ -24,6 +26,27 @@ for (const category of categories) describe(category, () => {
     for (const { counterexample } of result.results) {
       if (counterexample !== null) expect(simulateDFA(sample.left, counterexample).accepted).not.toBe(simulateDFA(sample.right, counterexample).accepted);
     }
+  });
+});
+
+describe('Ký hiệu trên băng', () => {
+  it('đọc chữ có dấu và ký hiệu đặc biệt, báo rõ ký hiệu ngoài Σ', () => {
+    expect(readTapeWord('á@✓', ['á', '@', '✓'])).toEqual(['á', '@', '✓']);
+    expect(() => readTapeWord('á@', ['á'])).toThrow(/Ký hiệu “@” không thuộc Σ/);
+    expect(readTapeWord('λ', ['á'])).toEqual([]);
+  });
+
+  it('cho phép dấu ngoặc vuông là ký hiệu, đồng thời đọc được mảng JSON', () => {
+    const alphabet = ['[', ']', '1', '#'];
+    expect(readTapeWord('[1]#', alphabet)).toEqual(['[', '1', ']', '#']);
+    expect(readTapeWord('["[","]"]', alphabet)).toEqual(['[', ']']);
+  });
+
+  it('giữ đúng cách tách ký hiệu khi Σ chứa cả a, b và ab', () => {
+    const alphabet = ['a', 'b', 'ab', '@'];
+    expect(readTapeWord('ab @', alphabet)).toEqual(['ab', '@']);
+    expect(readTapeWord('a@', alphabet)).toEqual(['a', '@']);
+    expect(readTapeWord(formatTapeInput(['a', 'b'], alphabet), alphabet)).toEqual(['a', 'b']);
   });
 });
 
@@ -85,6 +108,58 @@ describe('Thompson và tập con', () => {
     const [a, b] = regexPairToDfas('ε', 'b');
     expect(a.alphabet).toEqual(['b']);
     expect(b.alphabet).toEqual(['b']);
+  });
+});
+
+describe('Văn phạm chính quy', () => {
+  const base = { variables: '{S, A}', terminals: '{a, b}', start: 'S' };
+
+  it('so sánh ví dụ Chương 4 với dạng tuyến tính trái tương đương', () => {
+    const right = grammarToDfa({ ...base, productions: 'S→aA; A→bA | b' });
+    const left = grammarToDfa({ ...base, productions: 'S -> Sb | ab' });
+    expect(compareDfas(right, left).bfs.isEquivalent).toBe(true);
+    expect(['', 'a', 'ab', 'abb', 'abbb', 'ba'].map(word => simulateDFA(left, [...word]).accepted))
+      .toEqual([false, false, true, true, true, false]);
+  });
+
+  it.each([
+    {
+      variables: 'S, A, B, C, D', terminals: 'a, b, c', start: 'S',
+      productions: 'S→aB | aC; B→aA; C→bD; D→bC | bA; A→cA | c',
+      yes: ['aac', 'abbc', 'aacc'], no: ['', 'aab', 'abc'],
+    },
+    {
+      variables: 'S, A, B, C, D, E', terminals: '0, 1', start: 'S',
+      productions: 'S→ε | 1A; B→0C | 0D | 1D; A→1B | 0D; D→0E | 1E; C→1B | 0A | 1; E→1A | 0B | 1',
+      yes: ['', '1101', '1001'], no: ['1', '0', '11'],
+    },
+  ])('giải Bài 5 Chương 3 trên bảng chữ cái $terminals', ({ yes, no, ...input }) => {
+    const dfa = grammarToDfa(input);
+    for (const word of yes) expect(simulateDFA(dfa, [...word]).accepted, word).toBe(true);
+    for (const word of no) expect(simulateDFA(dfa, [...word]).accepted, word).toBe(false);
+  });
+
+  it('đọc ký hiệu nhiều ký tự, các dấu cú pháp và luật dây chuyền từ biến bắt đầu tùy chọn', () => {
+    const dfa = grammarToDfa({
+      variables: 'BắtĐầu, Tiếp', terminals: '^, id, "|", "->", $, "unused"', start: 'BắtĐầu',
+      productions: 'BắtĐầu → Tiếp | ε\nTiếp → ^ id "|" "->" $',
+    });
+    expect(dfa.alphabet).toContain('unused');
+    expect(simulateDFA(dfa, readTapeWord('^ id | -> $', dfa.alphabet)).accepted).toBe(true);
+    expect(simulateDFA(dfa, []).accepted).toBe(true);
+    expect(simulateDFA(dfa, ['id']).accepted).toBe(false);
+  });
+
+  it.each([
+    [{ productions: 'S → aAb' }, /một biến ở một đầu/],
+    [{ productions: 'S → AA' }, /một biến ở một đầu/],
+    [{ productions: 'S → aA\nA → Sb' }, /Dòng 2.*cùng tuyến tính/],
+    [{ productions: 'S → c' }, /Dòng 1.*chưa khai báo/],
+    [{ productions: 'S → a |' }, /Thiếu vế phải/],
+    [{ start: 'B' }, /Ký hiệu bắt đầu S phải thuộc/],
+    [{ terminals: 'a, S' }, /Hai tập phải rời nhau/],
+  ])('báo lỗi nhập %j', (overrides, message) => {
+    expect(() => grammarToDfa({ ...base, productions: 'S → aA\nA → b', ...overrides })).toThrow(message);
   });
 });
 

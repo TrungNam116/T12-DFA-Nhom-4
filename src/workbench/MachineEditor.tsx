@@ -18,6 +18,13 @@ function transition(dfa: DFA, from: string, symbol: string, to: string) {
   return { ...dfa, transitions: { ...dfa.transitions, [from]: row } };
 }
 
+function formatStates(states: string[]) {
+  const list = states.join(', ');
+  return list.startsWith('[') || (list.startsWith('{') && list.endsWith('}'))
+    || states.some(state => state !== state.trim() || /[,\r\n]/u.test(state))
+    ? JSON.stringify(states) : list;
+}
+
 export function MachineEditor({ side, input, normalized, sampleKey, simulate, step, animation, onChange, onLayout, onFile, onExport, onDraftValidity }: {
   side: 'A' | 'B';
   input: unknown;
@@ -40,6 +47,8 @@ export function MachineEditor({ side, input, normalized, sampleKey, simulate, st
   const [editing, setEditing] = useState(false);
   const [symbol, setSymbol] = useState('');
   const [name, setName] = useState('');
+  const [stateDraft, setStateDraft] = useState<{ text: string; error?: string }>();
+  const stateHintId = useId();
   const [connection, setConnection] = useState<Connection>();
   const previousClick = useRef<{ destination: string; source?: string }>(undefined);
   const [expanded, setExpanded] = useState(false);
@@ -61,7 +70,7 @@ export function MachineEditor({ side, input, normalized, sampleKey, simulate, st
   }, [expanded]);
 
   function update(next: DFA) {
-    setDraft(undefined); setDraftError(''); setConnection(undefined); onDraftValidity(true); onChange(next);
+    setDraft(undefined); setDraftError(''); setStateDraft(undefined); setConnection(undefined); onDraftValidity(true); onChange(next);
   }
 
   function addState() {
@@ -88,13 +97,51 @@ export function MachineEditor({ side, input, normalized, sampleKey, simulate, st
     update({ ...dfa, acceptingStates: dfa.acceptingStates.includes(q) ? dfa.acceptingStates.filter(item => item !== q) : [...dfa.acceptingStates,q] });
   }
 
+  function replaceStates(states: string[]) {
+    const keep = new Set(states);
+    const transitions = Object.fromEntries(Object.entries(dfa.transitions)
+      .filter(([from]) => keep.has(from))
+      .map(([from,row]) => [from,Object.fromEntries(Object.entries(row).filter(([,to]) => keep.has(to)))]));
+    const positions = dfa.positions ? Object.fromEntries(Object.entries(dfa.positions).filter(([id]) => keep.has(id))) : undefined;
+    update({
+      ...dfa, states, transitions, positions,
+      acceptingStates: dfa.acceptingStates.filter(state => keep.has(state)),
+      startState: keep.has(dfa.startState) ? dfa.startState : states[0],
+    });
+    if (focused && !keep.has(focused)) setSelected(undefined);
+    previousClick.current = undefined;
+  }
+
+  function applyStates(event: React.FormEvent) {
+    event.preventDefault();
+    if (!stateDraft) return;
+    const text = stateDraft.text.trim();
+    try {
+      let states: string[];
+      if (text.startsWith('[')) {
+        let parsed: unknown;
+        try { parsed = JSON.parse(text); }
+        catch { throw new Error('Danh sách JSON sai cú pháp. Ví dụ ["q0", "q1"].'); }
+        if (!Array.isArray(parsed) || !parsed.every(item => typeof item === 'string' && item.trim())) {
+          throw new Error('Mỗi phần tử của Q phải là tên trạng thái không rỗng.');
+        }
+        states = parsed;
+      } else {
+        const list = text.startsWith('{') && text.endsWith('}') ? text.slice(1,-1) : text;
+        states = list.split(/[,\r\n]/u).map(state => state.trim()).filter(Boolean);
+      }
+      if (!states.length) throw new Error('Q cần ít nhất một trạng thái.');
+      if (new Set(states).size !== states.length) throw new Error('Q có tên trạng thái trùng.');
+      if (states.length > 128) throw new Error('Q vượt giới hạn 128 trạng thái.');
+      replaceStates(states);
+    } catch (error) {
+      setStateDraft({ text: stateDraft.text, error: (error as Error).message });
+    }
+  }
+
   function deleteState(q: string) {
     if (dfa.states.length === 1) { setDraftError('DFA cần ít nhất một trạng thái.'); return; }
-    const states = dfa.states.filter(item => item !== q);
-    const transitions = Object.fromEntries(Object.entries(dfa.transitions).filter(([state]) => state !== q).map(([state,row]) => [state,Object.fromEntries(Object.entries(row).filter(([,to]) => to !== q))]));
-    const positions = dfa.positions ? Object.fromEntries(Object.entries(dfa.positions).filter(([id]) => id !== q)) : undefined;
-    update({ ...dfa, states, transitions, positions, acceptingStates: dfa.acceptingStates.filter(state => state !== q), startState: dfa.startState === q ? states[0] : dfa.startState });
-    setSelected(undefined);
+    replaceStates(dfa.states.filter(item => item !== q));
   }
 
   function select(q: string) {
@@ -171,6 +218,16 @@ export function MachineEditor({ side, input, normalized, sampleKey, simulate, st
       </div>
     </form>}
     {editing && validation.ok && <div className="editor-tools">
+      <form className="state-set-form" onSubmit={applyStates}>
+        <label>Tập trạng thái Q <textarea rows={2} spellCheck={false} aria-describedby={stateHintId}
+          value={stateDraft?.text ?? formatStates(dfa.states)} onChange={event => setStateDraft({ text: event.target.value })}/></label>
+        <p className="graph-hint" id={stateHintId}>Cách nhau bằng dấu phẩy hoặc xuống dòng. Bỏ tên sẽ xóa trạng thái và các cạnh nối với nó. Nếu bỏ q₀, trạng thái đầu tiên trong danh sách sẽ làm q₀.</p>
+        {stateDraft?.error && <p className="status-no" role="alert">{stateDraft.error}</p>}
+        <div className="inline-form wrap">
+          <button type="submit" disabled={!stateDraft}>Áp dụng Q</button>
+          {stateDraft && <button type="button" onClick={() => setStateDraft(undefined)}>Hủy nhập Q</button>}
+        </div>
+      </form>
       <form className="inline-form" onSubmit={event => { event.preventDefault(); addState(); }}>
         <label>Tên trạng thái<input value={name} onChange={event => setName(event.target.value)} placeholder="q mới"/></label><button type="submit">Thêm</button>
       </form>

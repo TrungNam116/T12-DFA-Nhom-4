@@ -1,5 +1,5 @@
 import type { DFA } from './dfa';
-import { regexToDfa } from './regexToDfa';
+import { regexPairToDfas, regexToDfa } from './regexToDfa';
 import suffix01 from '../../test-cases/suffix-01.json';
 import suffix10 from '../../test-cases/suffix-10.json';
 
@@ -38,6 +38,7 @@ const full = machine(['q0', 'q1', 'q2'], ['a'], ['q1'], q => q === 'q0' ? 'q1' :
 const splitParity = machine(['e0', 'e1', 'o0', 'o1'], ['0', '1'], ['e0','e1'], (q, a) =>
   ((a === '0') !== (q[0] === 'o') ? 'o' : 'e') + (1 - Number(q[1])));
 const firstBit = (bit: string) => regexToDfa(bit + '(0+1)*');
+const [letterAndSignA, letterAndSignB] = regexPairToDfas('a@+b#', 'b#');
 
 export const categories = ['Tương đương', 'Không tương đương', 'Trường hợp biên', 'Ca lỗi'] as const;
 export type Category = typeof categories[number];
@@ -59,6 +60,7 @@ const invalid = (id: string, name: string, a: unknown) => sample(categories[3], 
 
 export const samples: Sample[] = [
   ne('suffix', 'Kết thúc bằng 01 / 10', suffix01, suffix10, ['0','1']),
+  ne('letters-signs', 'Chữ và dấu · a, b, @, #', letterAndSignA, letterAndSignB, ['a','@']),
   eq('same', 'Hai DFA giống hệt nhau', zero, zero),
   eq('rename', 'Đổi tên trạng thái', zero, rename(zero)),
   eq('min', 'Chẵn số 0 · 4 trạng thái / 2 trạng thái', splitParity, zero),

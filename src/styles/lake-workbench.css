@@ -48,6 +48,10 @@
   overflow: hidden;
 }
 .lake-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-height: 38px;
   padding: 1px clamp(11px, 1.5vw, 24px);
   background: #f4faf6bf;
@@ -67,6 +71,43 @@
   background: #e2eee7a6;
 }
 .lake-switcher nav a:hover { color: #192d26; }
+.lake-switcher .help-toggle {
+  anchor-name: --t12-help;
+  flex: 0 0 36px;
+  min-height: 36px;
+  padding: 0;
+  color: #254d3e;
+}
+.usage-guide {
+  position: fixed;
+  inset: 49px 12px auto auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 64px);
+  padding: 14px 16px;
+  overflow: auto;
+  color: #182c24;
+  background: #f7fcf8;
+  border: 1px solid #aebeb8;
+  border-radius: 8px;
+  font-size: .91rem;
+  line-height: 1.5;
+}
+@supports (position-area: block-end span-inline-start) {
+  .usage-guide {
+    position-anchor: --t12-help;
+    position-area: block-end span-inline-start;
+    inset: auto;
+    margin-top: 6px;
+    justify-self: end;
+  }
+}
+.usage-guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.usage-guide-heading h2 { margin: 0; font-size: 1.18rem; }
+.usage-guide-heading button { min-height: 30px; font-size: .82rem; }
+.usage-guide ol { margin: 10px 0 0; padding-inline-start: 1.25rem; }
+.usage-guide li + li { margin-top: 7px; }
 .lake-view {
   min-width: 0;
   min-height: 0;

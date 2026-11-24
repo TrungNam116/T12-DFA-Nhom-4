@@ -6,11 +6,14 @@ import { formatWord } from '../core/dfa';
 import type { DFA } from '../core/dfa';
 import { categories, samples } from '../core/fixtures';
 import type { Sample } from '../core/fixtures';
+import { grammarToDfa } from '../core/grammarToDfa';
+import type { GrammarInput } from '../core/grammarToDfa';
 import { parseJflap, serializeJflap } from '../core/jflap';
 import { normalizePair } from '../core/normalize';
 import type { Pair } from '../core/normalize';
 import { regexPairToDfas } from '../core/regexToDfa';
 import { simulateTotalDFA } from '../core/simulate';
+import { formatTapeInput, readTapeWord } from '../core/tapeInput';
 import { parseDfaJson, record, requireDFA } from '../core/validator';
 import { AlgorithmView } from './AlgorithmView';
 import { EvaluationView } from './EvaluationView';
@@ -23,6 +26,13 @@ const views = ['Thiết kế & so sánh','Đồ thị tích','Đối chứng thu
 type Side = 'A' | 'B';
 const sides = ['A','B'] as const;
 const defaultSample = samples[0];
+const grammarFields = [
+  ['variables','Tập biến V'], ['terminals','Tập ký hiệu kết thúc T'], ['start','Ký hiệu bắt đầu S'],
+] as const;
+const grammarExamples: Record<Side, GrammarInput> = {
+  A: { variables: 'S, A', terminals: 'a, b', start: 'S', productions: 'S → aA\nA → bA | b' },
+  B: { variables: 'S', terminals: 'a, b', start: 'S', productions: 'S → Sb | ab' },
+};
 
 function Monogram() {
   return <svg width="43" height="43" aria-hidden="true" viewBox="0 0 43 43" className="monogram">
@@ -41,25 +51,6 @@ function download(name: string, content: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function inputWord(source: string, alphabet: string[]): string[] {
-  const text = source.trim();
-  if (!text || text === 'ε') return [];
-  let tokens: unknown = /^[\s]*\[/.test(text) ? JSON.parse(text) :
-    alphabet.every(a => [...a].length === 1) ? [...text.replace(/\s+/gu,'')] : text.split(/\s+/u);
-  if (typeof tokens === 'string') tokens = [tokens];
-  if (!Array.isArray(tokens) || !tokens.every(token => typeof token === 'string')) throw new Error('Chuỗi cần là các ký hiệu, hoặc một mảng JSON chứa ký hiệu.');
-  if (tokens.length > 4000) throw new Error('Băng kiểm chứng hỗ trợ tối đa 4.000 ký hiệu.');
-  const foreign = tokens.find(token => !alphabet.includes(token));
-  if (foreign !== undefined) throw new Error('Ký hiệu “' + foreign + '” không thuộc Σ = {' + alphabet.join(', ') + '}.');
-  return tokens as string[];
-}
-
-function wordInput(word: string[] | null): string {
-  if (word === null) return '';
-  if (!word.length) return 'ε';
-  return word.every(symbol => [...symbol].length === 1 && !/\s/u.test(symbol)) && !word[0].startsWith('[') ? word.join('') : JSON.stringify(word);
-}
-
 export default function Workbench({ visible = true }: { visible?: boolean }) {
   const [tab,setTab] = useState(0);
   const [inputs,setInputs] = useState<Record<Side,unknown>>({ A: defaultSample.left, B: defaultSample.right });
@@ -76,8 +67,10 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
   const [notice,setNotice] = useState<{text: string; error: boolean}>();
   const [io,setIo] = useState(false);
   const [ioSide,setIoSide] = useState<Side>('A');
+  const [source,setSource] = useState<'regex' | 'grammar'>('regex');
   const [regex,setRegex] = useState({ A: '(aa)*', B: '(aa+aaaa)*' });
-  const [regexError,setRegexError] = useState('');
+  const [grammars,setGrammars] = useState(grammarExamples);
+  const [sourceError,setSourceError] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
@@ -110,7 +103,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
       const comparison = compareDfas(inputs.A,inputs.B);
       setResult(comparison); setRunKey(value => value + 1); setSoloPair(null); setNotice(undefined); setPlayWord(null); setTapeKey(value => value + 1);
       const witness = comparison.bfs.counterexample;
-      setWordText(wordInput(witness));
+      setWordText(formatTapeInput(witness,comparison.pair.alphabet));
     } catch (error) {
       setResult(null);
       setNotice({text:(error as Error).message,error:true});
@@ -125,7 +118,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
     try {
       if (!validDrafts.A || !validDrafts.B) throw new Error('Áp dụng hoặc hủy phần JSON đang chỉnh trước khi chạy chuỗi.');
       const pair = result?.pair ?? normalizePair(inputs.A,inputs.B);
-      loadTape(inputWord(wordText,pair.alphabet),pair);
+      loadTape(readTapeWord(wordText,pair.alphabet),pair);
     } catch (error) { setNotice({text:(error as Error).message,error:true}); }
   }
   async function importFile(side: Side, selected: File) {
@@ -147,11 +140,18 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
   function generate(event: FormEvent) {
     event.preventDefault();
     try {
-      const [a,b] = regexPairToDfas(regex.A,regex.B);
+      const [a,b] = source === 'regex' ? regexPairToDfas(regex.A,regex.B) : sides.map(side => {
+        try { return grammarToDfa(grammars[side]); }
+        catch (error) { throw new Error('Văn phạm ' + side + ' · ' + (error as Error).message); }
+      });
       setInputs({A:a,B:b});
       setSample('custom'); setSampleKey(value => value+1); setValidDrafts({A:true,B:true}); setTab(0); clearRun();
       dialog.current?.close();
-    } catch (error) { setRegexError((error as Error).message); }
+    } catch (error) { setSourceError((error as Error).message); }
+  }
+  function editGrammar(side: Side, field: keyof GrammarInput, value: string) {
+    setGrammars(current => ({ ...current, [side]: { ...current[side], [field]: value } }));
+    setSourceError('');
   }
   function tabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = { ArrowRight:(index+1)%4, ArrowLeft:(index+3)%4, Home:0, End:3 }[event.key];
@@ -175,7 +175,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
             <option value="custom">DFA tùy chỉnh</option>{categories.map(category => <optgroup key={category} label={category}>{samples.filter(s => s.category === category).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</optgroup>)}
           </select></label>
           <button type="button" aria-expanded={io} aria-controls="file-tools" onClick={() => setIo(value => !value)}><Icon kind="import"/> Nhập / xuất</button>
-          <button type="button" onClick={() => { setRegexError(''); dialog.current?.showModal(); }}><Icon kind="code"/> Sinh từ RE</button>
+          <button type="button" onClick={() => { setSourceError(''); dialog.current?.showModal(); }}><Icon kind="code"/> Sinh từ RE / văn phạm</button>
           <button type="button" className="solid-button run-button" onClick={run}><Icon kind="check"/> Kiểm tra tương đương</button>
         </div>
       </div>
@@ -199,7 +199,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
           <section className={`verdict ${equivalent === undefined ? 'verdict-idle' : equivalent ? 'verdict-ok' : 'verdict-no'}`} aria-label="Kết luận" aria-live="polite">
             <div className="verdict-formula">{equivalent === undefined ? 'L(A) ?= L(B)' : equivalent ? 'L(A) = L(B)' : 'L(A) ≠ L(B)'}</div>
             <div className="verdict-copy"><h2>{verdict}</h2><p>{equivalent === undefined ? 'Chọn mẫu hoặc sửa hai máy rồi kiểm tra.' : equivalent ? 'Không có cặp thuộc F△ đạt tới từ cặp đầu.' : <>Phản ví dụ ngắn nhất <code>{formatWord(witness ?? null)}</code> · <code>w ∈ L({proofSide}) ∖ L({proofSide === 'A' ? 'B' : 'A'})</code></>}</p></div>
-            {witness != null && pair && <button type="button" className="proof-button" onClick={() => { setWordText(wordInput(witness)); loadTape(witness,pair); }}><Icon kind="play"/> Nạp phản ví dụ lên băng</button>}
+            {witness != null && pair && <button type="button" className="proof-button" onClick={() => { setWordText(formatTapeInput(witness,pair.alphabet)); loadTape(witness,pair); }}><Icon kind="play"/> Nạp phản ví dụ lên băng</button>}
             {result && <button type="button" className="verdict-link" onClick={() => setTab(1)}>Xem BFS <Icon kind="right"/></button>}
           </section>
           {pair?.alphabetChanged && <p className="normalization-note"><strong>Chuẩn hóa Σ</strong> · So sánh trên ΣA ∪ ΣB = {'{'}<code>{pair.alphabet.join(', ')}</code>{'}'}. Cạnh thiếu đi vào Dead State.</p>}
@@ -212,13 +212,34 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
       </div>
       <footer className="workbench-foot"><span>Phòng thực hành · Ngôn ngữ hình thức</span></footer>
     </main>
-    <dialog ref={dialog} className="re-dialog" aria-labelledby="re-title">
+    <dialog ref={dialog} className={source === 'grammar' ? 're-dialog grammar-dialog' : 're-dialog'} aria-labelledby="generation-title">
       <form onSubmit={generate}>
-        <div className="box-heading"><h2 id="re-title">Sinh DFA từ RE</h2><button type="button" aria-label="Đóng" onClick={() => dialog.current?.close()}><Icon kind="close"/></button></div>
+        <div className="box-heading"><h2 id="generation-title">Sinh hai DFA</h2><button type="button" aria-label="Đóng" onClick={() => dialog.current?.close()}><Icon kind="close"/></button></div>
         <div className="dialog-body">
-          <p>Nhập hai biểu thức. Dùng <code>+</code> hoặc <code>|</code> cho phép hợp, <code>*</code> cho sao Kleene, <code>ε</code> cho chuỗi rỗng và <code>∅</code> cho tập rỗng.</p>
-          {sides.map(side => <label key={side}>Biểu thức {side}<input autoFocus={side === 'A'} spellCheck={false} value={regex[side]} onChange={event => setRegex(current => ({ ...current,[side]:event.target.value }))}/></label>)}
-          {regexError && <p role="alert" className="status-no">{regexError}</p>}
+          <label>Nguồn <select autoFocus value={source} onChange={event => {
+            setSource(event.target.value === 'grammar' ? 'grammar' : 'regex');
+            setSourceError('');
+          }}>
+            <option value="regex">Biểu thức chính quy (RE)</option><option value="grammar">Văn phạm chính quy</option>
+          </select></label>
+          {source === 'regex' ? <>
+            <p>Dùng <code>+</code> hoặc <code>|</code> cho phép hợp, <code>*</code> cho sao Kleene, <code>ε</code> cho chuỗi rỗng và <code>∅</code> cho tập rỗng.</p>
+            {sides.map(side => <label key={side}>Biểu thức {side}<input spellCheck={false} value={regex[side]} onChange={event => setRegex(current => ({ ...current,[side]:event.target.value }))}/></label>)}
+          </> : <>
+            <p>Nhập <code>G = (V, T, P, S)</code>. Mỗi văn phạm dùng luật tuyến tính trái hoặc tuyến tính phải. Ngăn các luật bằng dòng mới hoặc <code>;</code>, các lựa chọn bằng <code>|</code>. Dùng <code>ε</code> cho chuỗi rỗng.</p>
+            <p>Viết <code>S → aA</code> hoặc <code>S -&gt; a A</code>. Tách ký hiệu nhiều ký tự bằng dấu cách. Bọc dấu cú pháp trong ngoặc kép, ví dụ <code>S → "|" A</code> khi <code>"|"</code> thuộc T.</p>
+            <div className="grammar-fields">
+              {sides.map(side => <fieldset key={side}>
+                <legend>Văn phạm {side}</legend>
+                {grammarFields.map(([field,label]) => <label key={field}>{label}<input spellCheck={false}
+                  value={grammars[side][field]} onChange={event => editGrammar(side,field,event.target.value)}/></label>)}
+                <label>Luật sinh P<textarea rows={4} spellCheck={false}
+                  value={grammars[side].productions} onChange={event => editGrammar(side,'productions',event.target.value)}/></label>
+              </fieldset>)}
+            </div>
+            <p>Sau khi sinh DFA, ô <strong>Chuỗi w</strong> đọc các ký hiệu kết thúc trong T. Ví dụ điền sẵn nhận <code>ab</code>, <code>abb</code>, <code>abbb</code>, …</p>
+          </>}
+          {sourceError && <p role="alert" className="status-no">{sourceError}</p>}
           <button type="submit" className="solid-button">Sinh hai DFA</button>
         </div>
       </form>
@@ -233,6 +254,11 @@ function EditorDesk({ enabled, tapeKey, inputs, pair, playWord, wordText, setWor
   onFile:(side:Side,file:File)=>Promise<void>; onExport:(side:Side,format:'jff'|'json')=>void; onDraftValidity:(side:Side,valid:boolean)=>void;
 }) {
   const playback = usePlayback(playWord?.length ?? 0, enabled, tapeKey);
+  const alphabet = pair?.alphabet ?? [...new Set(sides.flatMap(side => {
+    const input = inputs[side];
+    if (!record(input) || !Array.isArray(input.alphabet)) return [];
+    return input.alphabet.filter((symbol): symbol is string => typeof symbol === 'string');
+  }))].sort();
   return <>
     <div className="machines">
       {sides.map(side => {
@@ -243,6 +269,6 @@ function EditorDesk({ enabled, tapeKey, inputs, pair, playWord, wordText, setWor
           onExport={format => onExport(side,format)} onDraftValidity={valid => onDraftValidity(side,valid)}/>;
       })}
     </div>
-    <Tape word={playWord} text={wordText} onText={setWordText} onRun={runWord} playback={playback}/>
+    <Tape word={playWord} text={wordText} alphabet={alphabet} onText={setWordText} onRun={runWord} playback={playback}/>
   </>;
 }

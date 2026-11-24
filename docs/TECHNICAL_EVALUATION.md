@@ -6,6 +6,8 @@ Mỗi đầu vào biểu diễn DFA \(A=(Q,Σ,δ,q_0,F)\). JSON có thể dùng 
 
 Khi hai bảng chữ cái khác nhau, so sánh trên \(Σ=Σ_A∪Σ_B\). Đọc một ký hiệu không có trong máy gốc, hoặc đi qua cạnh thiếu, đưa máy vào trạng thái chết mới. Trạng thái đó không thuộc F và lặp trên mọi ký hiệu. Do đó hoàn chỉnh δ bảo toàn hành vi chấp nhận ban đầu. Tên trạng thái mới được đổi hậu tố nếu `q_dead` đã thuộc Q. BFS từ q₀ đánh dấu trạng thái không đạt tới và giữ nguyên chúng để quan sát.
 
+Chế độ nhập văn phạm nhận \(G=(V,T,P,S)\) với \(V∩T=∅\) và \(S∈V\). Với luật tuyến tính phải \(X→wY\), ứng dụng dựng đường đi từ X sang Y đọc w. Luật \(X→w\) đi tới đích chấp nhận chung. Với văn phạm tuyến tính trái, luật \(X→Yw\) tạo đường đi từ Y sang X đọc w, luật \(X→w\) xuất phát từ trạng thái đầu mới và đích chấp nhận là S. Đường đi đọc các chuỗi vế phải theo đúng thứ tự xuất hiện trong chuỗi sinh ra. Luật dây chuyền và luật sinh ε cho cạnh ε. Sau đó thuật toán xây dựng tập con chuyển ε-NFA sang DFA có bảng chữ cái T, để ba thuật toán tương đương dùng cùng một đầu vào.
+
 ## Tính đúng đắn
 
 1. **BFS trên tích.** Với mọi từ w, quy nạp theo độ dài cho thấy trạng thái của tích sau khi đọc w là \((\hatδ_A(q_{0A},w),\hatδ_B(q_{0B},w))\). Gọi F△ là các cặp có đúng một thành phần thuộc F. Khi đó tích nhận đúng \(L(A)△L(B)\). Tìm được cặp thuộc F△ chứng minh hai ngôn ngữ khác nhau. Nếu hàng đợi cạn, mọi trạng thái đạt tới đã được xét và hiệu đối xứng rỗng. FIFO ưu tiên số ký hiệu ít hơn. Khi xét các nhánh theo thứ tự từ điển cố định của ký hiệu, tiền tố đầu tiên tới một cặp là nhỏ nhất trong các tiền tố ngắn nhất tới đó. Chuỗi thu được bằng liên kết cha, kể cả ε nếu cặp đầu đã lệch.
@@ -31,12 +33,13 @@ Chuẩn hóa tốn \(O(Nk)\) ngoài số đo thuật toán. Số thao tác dùng
 | Nhóm | Ca chuẩn trên giao diện | Kết quả |
 |---|---:|---:|
 | Tương đương | 12 | 12 đạt |
-| Không tương đương | 12 | 12 đạt |
+| Không tương đương | 13 | 13 đạt |
 | Biên | 12 | 12 đạt |
 | Đầu vào lỗi | 15 | 15 đạt |
-| Toàn bộ ca chuẩn | 51 | 51 đạt |
+| Toàn bộ ca chuẩn | 52 | 52 đạt |
 
-- **Vitest:** 2 tệp, 285 ca đạt. Trong đó có 200 cặp DFA ngẫu nhiên tái lập bằng seed `20261119`, kích thước 2–15, gồm DFA đủ cạnh, khuyết cạnh, khác Σ và các cặp tương đương. Cả 200 cặp có kết luận nhất quán. Mỗi lời chứng phân biệt được hai máy khi mô phỏng. Độ dài lời chứng BFS không vượt các lời chứng đối chứng.
+- **Vitest:** 2 tệp, 303 ca đạt. Trong đó có 200 cặp DFA ngẫu nhiên tái lập bằng seed `20261119`, kích thước 2–15, gồm DFA đủ cạnh, khuyết cạnh, khác Σ và các cặp tương đương. Cả 200 cặp có kết luận nhất quán. Mỗi lời chứng phân biệt được hai máy khi mô phỏng. Độ dài lời chứng BFS không vượt các lời chứng đối chứng.
+- **Văn phạm:** kiểm tra ví dụ Chương 4, cả hai mục của Bài 5 Chương 3, ký hiệu nhiều ký tự, luật ε, lỗi khai báo và luồng nhập hai văn phạm để tìm phản ví dụ.
 - **Ca xác định:** gồm đổi tên trạng thái, bản 4 trạng thái và bản tối giản 2 trạng thái, trạng thái không đạt tới, Dead State, chia hết cho 3, phản ví dụ ε, hai lời chứng dài một ký hiệu, chuỗi dài 15, cặp 20 × 20, NFA và JSON/JFLAP hỏng. Các ca có lời chứng định trước kiểm tra cả nội dung dãy ký hiệu.
 - **Chrome:** kiểm tra ở 1366×768, 1920×1080, 1024×768, 768×1024, 390×844 và 320×700. Đi qua bốn góc nhìn, kéo trạng thái, tự bố trí, sửa bảng chuyển, giữ bản nháp JSON khi đổi tab, phát lại bằng bàn phím, nhập và xuất JFLAP rồi nhập lại, chặn ε-NFA, sinh từ RE và chạy suite trên giao diện. Trình duyệt chặn mọi URL ngoài máy và không ghi nhận yêu cầu ngoài máy.
 - **Đối chứng JFLAP:** trong `test-cases/`, mở `suffix-01.jff` và `suffix-10.jff`, chạy `01` để mong đợi A nhận và B từ chối. Ca lỗi `invalid-epsilon.jff` dùng để thử bộ nhập. Tệp đã được kiểm tra bằng vòng xuất/nhập của ứng dụng, chưa chạy trên phần mềm JFLAP độc lập.
@@ -102,7 +105,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 |---|---|
 | Mô hình, hợp lệ hóa, chuẩn hóa, δ̂ | TypeScript trong `src/core/`, dùng cấu trúc dữ liệu chuẩn của JavaScript |
 | BFS, Union-Find, Table-Filling | TypeScript, thuật toán và trace do mã dự án hiện thực |
-| RE và JFLAP | Parser RE, Thompson, tập con, parser XML cho cấu trúc JFLAP và xuất XML do mã dự án hiện thực |
+| RE, văn phạm và JFLAP | Parser RE, Thompson, chuyển văn phạm chính quy thành ε-NFA, xây dựng tập con, đọc và xuất XML JFLAP do mã dự án hiện thực |
 | Giao diện | React cho component và trạng thái. SVG tự tính tọa độ và cạnh, CSS để trình bày, WAAPI cho đầu đọc chuyển động trong chế độ phát |
 | Phông chữ | TP Han Zi và VL Emphatic từ tệp nhóm cung cấp. IBM Plex Mono từ Fontsource dùng cho ký hiệu và dữ liệu. Các phông được đóng gói vào bản build. |
 | Build và đo | TypeScript strict, Vite, tsx, bộ đo `performance.now()` |
@@ -112,6 +115,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 
 - Bàn làm việc giới hạn 128 trạng thái và 32 ký hiệu mỗi máy khi chạy so sánh. SVG tích hiển thị đến 32 cặp. Ca lớn vẫn có nhật ký BFS và phân trang bảng phân biệt. Có thể chuyển việc tính sang Web Worker và dùng bố trí theo lớp BFS kết hợp zoom và bộ lọc cạnh.
 - Cú pháp RE gồm phép hợp, nối, sao, ngoặc, ε và ∅. Pipeline giới hạn 500 ký tự và 128 trạng thái tập con để tránh tăng theo hàm mũ. Ca không có ký hiệu ở cả hai RE dùng Σ={a} để đáp ứng quy ước đầu vào. Có thể bổ sung khai báo Σ tường minh và xem cấu trúc trung gian.
+- Văn phạm hỗ trợ tuyến tính trái hoặc tuyến tính phải, nhất quán trong từng văn phạm. Giới hạn nhập là 6.000 ký tự, 32 ký hiệu kết thúc và 128 trạng thái DFA sau chuyển đổi. T phải có ít nhất một ký hiệu theo quy ước đầu vào DFA của ứng dụng.
 - Bộ JFLAP nhắm tới FA đơn định. JFLAP suy ra Σ từ nhãn cạnh. Tệp do T12 xuất ghi thêm chú thích XML để giữ ký hiệu đã khai báo nhưng không xuất hiện trên cạnh. Với tệp ngoài không có cạnh hoặc Σ, trình nhập mặc định dùng {a}. Tập ngôn ngữ khi đó là ∅ hoặc {ε} theo trạng thái đầu.
 - Số đo thời gian chịu ảnh hưởng của trình duyệt, tiến trình hệ thống, JIT và độ phân giải đồng hồ. Một kết quả 0.000 ms cho ca nhỏ có thể là thấp hơn độ phân giải hiển thị. Benchmark CLI đo riêng sau chuẩn hóa và dùng trung vị để giảm ảnh hưởng của lần chạy đột biến.
 - Bench trong trình duyệt đo trên luồng giao diện. Với dữ liệu lớn hơn các mốc đã chọn cần Web Worker để giữ tương tác. Vài loại đồ thị dày vẫn có cạnh giao nhau. Có thể kéo các đỉnh và dùng bảng chuyển để xem chính xác.
@@ -121,5 +125,5 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 
 - Đề cương **Yêu cầu tiểu luận cuối kỳ** của môn Ngôn ngữ hình thức, mục T12 và các mục 4, 7–9.
 - **Chap3.1**, phần DFA, bảng chuyển và tối thiểu số trạng thái. **Ôtômát hữu hạn và biểu thức chính quy**, Chương III, Hình 3.2, phần chuyển RE sang ε-NFA và Bài tập 3.9.
-- **Chap4_VanPhamCQ**, Định lý 6 về tính rỗng và Định lý 7 về tương đương.
+- **Chap4_VanPhamCQ**, tr. 2–9 về văn phạm chính quy và chuyển sang FA, Định lý 6 về tính rỗng và Định lý 7 về tương đương. **BT_Chap3**, Bài 5 về DFA của văn phạm chính quy. **Chuong4_FCG**, tr. 2–4 về các thành phần văn phạm và dẫn xuất.
 - Hopcroft, Motwani và Ullman, **Introduction to Automata Theory, Languages, and Computation**, ấn bản 3. Xem §2.1.4–2.1.5 về tích, §2.2 về DFA, khung *Dead States and DFA's Missing Some Transitions* trong §2.3, §4.2.1 về phép Boolean, §4.3.2 về tính rỗng và §4.4.1–4.4.3 về phân biệt, tương đương và tối thiểu hóa.

@@ -79,7 +79,7 @@ export function EvaluationView({ onLoad }: { onLoad: (sample: Sample) => void })
         </table>
       </div></>}
     </section>
-    <div className="evaluation-notes"><section><h3>Phần tự cài đặt</h3><p>Mô hình DFA, hợp lệ hóa, chuẩn hóa, ba thuật toán, mô phỏng, chuyển RE, đọc JFLAP và vẽ SVG.</p></section>
+    <div className="evaluation-notes"><section><h3>Phần tự cài đặt</h3><p>Mô hình DFA, hợp lệ hóa, chuẩn hóa, ba thuật toán, mô phỏng, chuyển RE và văn phạm chính quy, đọc JFLAP và vẽ SVG.</p></section>
       <section><h3>Thư viện sử dụng</h3><p>React cho giao diện, Vite và TypeScript cho build, Vitest cho kiểm thử. Các phông chữ được đóng gói để dùng trên máy.</p></section>
       <section><h3>Hạn chế & hướng cải tiến</h3><p>Tích và bảng có thể lớn theo bình phương. Có thể thêm worker cho ca lớn và bố trí đồ thị theo lớp BFS để hạn chế cạnh giao nhau.</p></section></div>
   </section>;

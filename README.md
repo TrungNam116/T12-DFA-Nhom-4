@@ -32,9 +32,12 @@ npm run preview
 
 - **Đồ thị:** Bấm một trạng thái để chọn nguồn, bấm đúp đích rồi chọn một hoặc nhiều ký hiệu. Trên bàn phím, dùng Enter chọn nguồn và Shift+Enter chọn đích. Chọn ký hiệu đã đi đến trạng thái khác sẽ đổi đích sau khi xác nhận. Mở **Sửa đồ thị** để đổi q₀, trạng thái chấp nhận và khai báo ký hiệu. Trong bảng, **Thiếu cạnh** biểu diễn chuyển khuyết.
 - **Khung nhìn:** Kéo các nút để đổi vị trí, kéo vùng trống để di chuyển khung nhìn. Dùng các nút thu phóng hoặc **Vừa khung** để xem toàn bộ. **Mở rộng** dành riêng toàn bộ màn hình cho DFA A hoặc B, kể cả khi chỉnh sửa.
-- **Băng:** Nhập `01` cho hai ký hiệu đơn, `ab cd` cho hai ký hiệu nhiều ký tự, hoặc mảng JSON như `["ab","cd"]`. Để đọc chuỗi rỗng, nhập `ε` hoặc để trống. Nhấn **Space** để phát hoặc dừng và **← / →** để đổi bước khi tiêu điểm ở vùng nội dung hoặc ngoài các điều khiển.
+- **Băng:** Bạn có thể nhập chữ và dấu đã khai báo trong Σ. Chọn mẫu **Chữ và dấu** rồi thử `a@` hoặc `b#`. Muốn thêm ký hiệu, vào **Sửa đồ thị → Ký hiệu Σ**. Viết các ký hiệu nhiều ký tự cách nhau bằng dấu cách (ví dụ `ab cd`) hoặc dùng mảng JSON như `["ab","@"]`. Để đọc chuỗi rỗng, nhập `ε` hoặc để trống. Nhấn **Space** để phát hoặc dừng và **← / →** để đổi bước khi tiêu điểm ở vùng nội dung hoặc ngoài các điều khiển.
 - **Tệp:** Nhập và xuất JSON hoặc JFLAP `.jff` từ thanh công cụ hoặc từ từng máy. Hai cặp tệp `suffix-01` và `suffix-10` trong `test-cases/` minh họa phản ví dụ `01`. `invalid-epsilon.jff` dùng để trình diễn thông báo từ chối ε-NFA.
 - **RE:** Nhập `(aa)*` và `(aa+aaaa)*`. Kết quả được chuyển qua AST, ε-NFA Thompson và phép xây dựng tập con. Hỗ trợ phép hợp `+` / `|`, nối ẩn, sao Kleene, ngoặc, `ε` và `∅`.
+- **Văn phạm chính quy.** Chọn **Sinh từ RE / văn phạm → Văn phạm chính quy**. Điền tập biến V, tập ký hiệu kết thúc T, luật sinh P và ký hiệu bắt đầu S cho cả A và B. Mẫu A trong slide Chương 4 dùng `S → aA` và `A → bA | b`. Mẫu B dùng `S → Sb | ab`. Cả hai sinh `ab`, `abb`, `abbb`, … Bấm **Sinh hai DFA** rồi **Kiểm tra tương đương** hoặc thử một chuỗi ký hiệu thuộc T ở ô **Chuỗi w**.
+
+Mỗi văn phạm dùng luật tuyến tính trái hoặc tuyến tính phải. Tách luật bằng xuống dòng hoặc `;`. Tách các ký hiệu nhiều ký tự bằng dấu cách. Dùng `ε` cho chuỗi rỗng và ngoặc kép cho ký hiệu trùng dấu cú pháp, ví dụ `S → "|" A` với ký hiệu `"|"` trong T. Nếu ngôn ngữ quy định dấu đầu `^` hay dấu cuối `$`, khai báo chúng trong T rồi viết vào luật sinh. Mỗi T cần ít nhất một ký hiệu vì ứng dụng yêu cầu bảng chữ cái DFA khác rỗng.
 
 ## Kịch bản demo 8 phút
 
@@ -49,7 +52,7 @@ npm run preview
 
 ## Cấu trúc
 
-- `src/core/` chứa mô hình, kiểm tra đầu vào, chuẩn hóa, chuyển RE, đọc JFLAP, ba thuật toán và benchmark dùng chung.
+- `src/core/` chứa mô hình, kiểm tra đầu vào, chuẩn hóa, chuyển RE và văn phạm chính quy, đọc JFLAP, ba thuật toán và benchmark dùng chung.
 - `src/workbench/` chứa bốn góc nhìn. `src/components/canvas/` vẽ SVG và điều khiển đồ thị.
 - `tests/` chứa bộ kiểm thử của workbench. `test-cases/` chứa dữ liệu có thể nạp trực tiếp. `scripts/benchmark.ts` chạy thực nghiệm trên CLI.
 - `src/main.tsx` là điểm vào ứng dụng. `public/visuals/` chứa tranh nền và các cành cây, còn `src/assets/fonts/` chứa hai phông chữ được cung cấp cho đồ án.

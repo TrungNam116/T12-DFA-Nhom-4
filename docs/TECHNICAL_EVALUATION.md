@@ -45,7 +45,7 @@ Chuẩn hóa tốn \(O(Nk)\) ngoài số đo thuật toán. Số thao tác dùng
 - **Ca xác định:** gồm đổi tên trạng thái, bản 4 trạng thái và bản tối giản 2 trạng thái, trạng thái không đạt tới, Dead State, chia hết cho 3, phản ví dụ ε, hai lời chứng dài một ký hiệu, chuỗi dài 15, cặp 20 × 20, NFA và JSON/JFLAP hỏng. Các ca có lời chứng định trước kiểm tra cả nội dung dãy ký hiệu.
 - **Giao diện (tự động):** 7 ca trong `tests/workbench.test.tsx` chạy trên jsdom bằng Testing Library, gồm bấm nút, nhập chuỗi, phát băng, sinh DFA từ văn phạm và kiểm tra dòng mô tả từng bước dưới băng.
 - **Chrome (thủ công, 09/12/2026):** chạy bản build (`npm run preview`) trên Chrome, Windows, cửa sổ rộng khoảng 1820 px. Đã thử và đạt: mẫu `01 / 10` cho phản ví dụ `01`; nạp phản ví dụ, phát băng bằng nút và phím Space, ← / →; phát BFS trên Đồ thị tích; Đối chứng thuật toán báo 3/3 cùng kết luận; bộ ca chuẩn 52/52; benchmark mọi quy mô cho số liệu khớp bảng bên dưới; RE `(aa)*` và `(aa+aaaa)*` tương đương; văn phạm tuyến tính phải và trái sinh cùng ngôn ngữ; nhập `suffix-01.jff` và `suffix-10.jff`; xuất A ra `.jff` rồi nhập lại, máy giữ nguyên; nhập `invalid-epsilon.jff` bị từ chối và máy cũ không đổi; so sánh hai máy khác bảng chữ cái ({0, 1} và {a, b}) gộp Σ và thêm `q_dead` đúng. Chưa thử thủ công ở các kích thước màn hình khác.
-- **Đối chứng JFLAP:** trong `test-cases/`, mở `suffix-01.jff` và `suffix-10.jff`, chạy `01` để mong đợi A nhận và B từ chối. Ca lỗi `invalid-epsilon.jff` dùng để thử bộ nhập. Tệp đã được kiểm tra bằng vòng xuất/nhập của ứng dụng, chưa chạy trên phần mềm JFLAP độc lập.
+- **Đối chứng JFLAP:** trong `examples/`, mở `suffix-01.jff` và `suffix-10.jff`, chạy `01` để mong đợi A nhận và B từ chối. Ca lỗi `invalid-epsilon.jff` dùng để thử bộ nhập. Tệp đã được kiểm tra bằng vòng xuất/nhập của ứng dụng, chưa chạy trên phần mềm JFLAP độc lập.
 
 ## Benchmark đã chạy
 
@@ -105,7 +105,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 
 | Phần | Cách thực hiện |
 |---|---|
-| Mô hình, hợp lệ hóa, chuẩn hóa, δ̂ | TypeScript trong `src/core/`, dùng cấu trúc dữ liệu chuẩn của JavaScript |
+| Mô hình, hợp lệ hóa, chuẩn hóa, δ̂ | TypeScript trong `src/core/model/`, dùng cấu trúc dữ liệu chuẩn của JavaScript |
 | BFS, Union-Find, Table-Filling | TypeScript, thuật toán và trace do mã dự án hiện thực |
 | RE, văn phạm và JFLAP | Parser RE, Thompson, chuyển văn phạm chính quy thành ε-NFA, xây dựng tập con, đọc và xuất XML JFLAP do mã dự án hiện thực |
 | Giao diện | React cho component và trạng thái. SVG tự tính tọa độ và cạnh, CSS để trình bày, WAAPI cho đầu đọc chuyển động trong chế độ phát |

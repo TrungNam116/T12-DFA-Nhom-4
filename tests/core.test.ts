@@ -1,17 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { productGraph } from '../src/core/algorithms/productBfs';
-import { benchmarkCases } from '../src/core/benchmark';
-import { compareDfas } from '../src/core/compare';
-import { formatWord } from '../src/core/dfa';
-import { categories, cycle, machine, samples, unary } from '../src/core/fixtures';
-import { grammarToDfa } from '../src/core/grammarToDfa';
-import { parseJflap, serializeJflap } from '../src/core/jflap';
-import { normalizePair } from '../src/core/normalize';
-import { regexPairToDfas, regexToDfa } from '../src/core/regexToDfa';
-import { simulateDFA } from '../src/core/simulate';
-import { formatTapeInput, readTapeWord } from '../src/core/tapeInput';
-import { parseDfaJson, validateDFA } from '../src/core/validator';
+import { benchmarkCases } from '../src/core/samples/benchmark';
+import { compareDfas } from '../src/core/algorithms/compare';
+import { formatWord } from '../src/core/model/dfa';
+import { categories, cycle, machine, samples, unary } from '../src/core/samples/fixtures';
+import { grammarToDfa } from '../src/core/convert/grammarToDfa';
+import { parseJflap, serializeJflap } from '../src/core/io/jflap';
+import { normalizePair } from '../src/core/model/normalize';
+import { regexPairToDfas, regexToDfa } from '../src/core/convert/regexToDfa';
+import { simulateDFA } from '../src/core/model/simulate';
+import { formatTapeInput, readTapeWord } from '../src/core/io/tapeInput';
+import { parseDfaJson, validateDFA } from '../src/core/model/validator';
 
 for (const category of categories) describe(category, () => {
   for (const sample of samples.filter(s => s.category === category)) it(sample.name, () => {

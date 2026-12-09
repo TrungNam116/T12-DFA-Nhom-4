@@ -1,6 +1,6 @@
-import { algorithmNames, compareDfas } from './compare';
+import { algorithmNames, compareDfas } from '../algorithms/compare';
 import { cycle, singleton } from './fixtures';
-import type { Metrics } from './algorithms/shared';
+import type { Metrics } from '../algorithms/shared';
 
 export const sizes = [5, 10, 20, 40, 80];
 export interface BenchRow extends Metrics { n: number; scenario: string; algorithm: string; equivalent: boolean }

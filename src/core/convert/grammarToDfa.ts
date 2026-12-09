@@ -1,6 +1,6 @@
 import { determinize } from './determinize';
 import type { Edge } from './determinize';
-import { isEpsilon } from './validator';
+import { isEpsilon } from '../model/validator';
 
 export interface GrammarInput {
   variables: string;

@@ -1,4 +1,4 @@
-import type { Point } from '../../core/dfa';
+import type { Point } from '../../core/model/dfa';
 
 export interface DiagramNode {
   id: string;

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
-import { formatWord } from '../core/dfa';
+import { formatWord } from '../../core/model/dfa';
 import { PlaybackControls } from './PlaybackControls';
 import type { usePlayback } from './PlaybackControls';
 import type { FormEvent } from 'react';
-import type { simulateTotalDFA } from '../core/simulate';
+import type { simulateTotalDFA } from '../../core/model/simulate';
 
 type Run = ReturnType<typeof simulateTotalDFA>;
 

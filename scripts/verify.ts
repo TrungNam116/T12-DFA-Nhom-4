@@ -1,5 +1,5 @@
-import { compareDfas } from '../src/core/compare';
-import type { DFA } from '../src/core/dfa';
+import { compareDfas } from '../src/core/algorithms/compare';
+import type { DFA } from '../src/core/model/dfa';
 
 // Sinh số ngẫu nhiên có seed để lần nào chạy cũng ra cùng bộ DFA
 function random(seed: number) {

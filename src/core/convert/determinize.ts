@@ -1,5 +1,5 @@
-import { dictionary } from './dfa';
-import { requireDFA } from './validator';
+import { dictionary } from '../model/dfa';
+import { requireDFA } from '../model/validator';
 
 export interface Edge { symbol: string | null; to: number }
 

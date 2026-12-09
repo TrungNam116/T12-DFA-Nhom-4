@@ -1,6 +1,6 @@
 import { determinize } from './determinize';
 import type { Edge } from './determinize';
-import type { DFA } from './dfa';
+import type { DFA } from '../model/dfa';
 
 type Ast =
   | { kind: 'literal'; symbol: string }

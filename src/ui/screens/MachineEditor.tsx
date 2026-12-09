@@ -1,11 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { GraphCanvas, dfaDiagram } from '../components/canvas/GraphCanvas';
-import { target } from '../core/dfa';
-import type { DFA, Point } from '../core/dfa';
-import type { Machine } from '../core/normalize';
-import { simulateTotalDFA } from '../core/simulate';
-import { isEpsilon, parseDfaJson, validateDFA } from '../core/validator';
-import { Icon } from './PlaybackControls';
+import { target } from '../../core/model/dfa';
+import type { DFA, Point } from '../../core/model/dfa';
+import type { Machine } from '../../core/model/normalize';
+import { simulateTotalDFA } from '../../core/model/simulate';
+import { isEpsilon, parseDfaJson, validateDFA } from '../../core/model/validator';
+import { Icon } from '../components/PlaybackControls';
 
 type View = 'graph' | 'table' | 'code';
 const viewOptions = [['graph','Đồ thị'], ['table','Bảng chuyển'], ['code','JSON / JFLAP']] as const;

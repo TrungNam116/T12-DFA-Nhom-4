@@ -1,6 +1,6 @@
-import { dictionary } from './dfa';
-import type { DFA, Point, Transition } from './dfa';
-import { isEpsilon, requireDFA } from './validator';
+import { dictionary } from '../model/dfa';
+import type { DFA, Point, Transition } from '../model/dfa';
+import { isEpsilon, requireDFA } from '../model/validator';
 
 interface Element { name: string; attrs: Record<string, string>; children: Element[]; text: string }
 

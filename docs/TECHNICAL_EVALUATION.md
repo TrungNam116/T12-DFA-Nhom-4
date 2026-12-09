@@ -105,7 +105,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 
 | Phần | Cách thực hiện |
 |---|---|
-| Mô hình, hợp lệ hóa, chuẩn hóa, δ̂ | TypeScript trong `src/core/`, dùng cấu trúc dữ liệu chuẩn của JavaScript |
+| Mô hình, hợp lệ hóa, chuẩn hóa, δ̂ | TypeScript trong `src/core/model/`, dùng cấu trúc dữ liệu chuẩn của JavaScript |
 | BFS, Union-Find, Table-Filling | TypeScript, thuật toán và trace do mã dự án hiện thực |
 | RE, văn phạm và JFLAP | Parser RE, Thompson, chuyển văn phạm chính quy thành ε-NFA, xây dựng tập con, đọc và xuất XML JFLAP do mã dự án hiện thực |
 | Giao diện | React cho component và trạng thái. SVG tự tính tọa độ và cạnh, CSS để trình bày, WAAPI cho đầu đọc chuyển động trong chế độ phát |

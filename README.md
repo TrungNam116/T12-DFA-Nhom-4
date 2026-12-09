@@ -14,6 +14,14 @@ Nhập hai DFA A và B, kiểm tra L(A) = L(B). Nếu hai ngôn ngữ khác nhau
 | | | |
 | | | |
 
+## Chức năng chính
+
+- **Nhập DFA:** vẽ trên đồ thị, sửa bảng chuyển, dán JSON hoặc mở file JFLAP `.jff`.
+- **Sinh DFA:** từ biểu thức chính quy hoặc văn phạm chính quy.
+- **Kiểm tra tương đương:** bằng 3 thuật toán Product + BFS (thuật toán chính), Hopcroft–Karp và Table-Filling. Ba kết quả phải khớp nhau mới đưa ra kết luận.
+- **Xem phản ví dụ:** phát lại chuỗi trên băng của hai máy, xem BFS trên đồ thị tích từng bước.
+- **Kiểm thử trên giao diện:** chạy 52 ca chuẩn và benchmark.
+
 ## Cài đặt và chạy
 
 Cần Node.js 22.12 trở lên. Kiểm tra phiên bản:
@@ -42,23 +50,6 @@ Bản build mở ở `http://localhost:4173`. Sau khi cài xong, ứng dụng ch
 
 > Trên Windows, nếu PowerShell báo `running scripts is disabled`, dùng `npm.cmd` thay cho `npm`, ví dụ `npm.cmd run dev`.
 
-## Kiểm tra
-
-| Lệnh | Làm gì |
-|---|---|
-| `npm test` | Chạy 303 test cho phần lõi và giao diện |
-| `npm run verify` | Thử vét cạn 3.000 cặp DFA và so sánh phản ví dụ của 3 thuật toán |
-| `npm run bench` | Đo thời gian 3 thuật toán với n = 5, 10, 20, 40, 80 |
-| `npm run typecheck` | Kiểm tra kiểu TypeScript |
-
-## Chức năng chính
-
-- **Nhập DFA:** vẽ trên đồ thị, sửa bảng chuyển, dán JSON hoặc mở file JFLAP `.jff`.
-- **Sinh DFA:** từ biểu thức chính quy hoặc văn phạm chính quy.
-- **Kiểm tra tương đương:** bằng 3 thuật toán Product + BFS (thuật toán chính), Hopcroft–Karp và Table-Filling. Ba kết quả phải khớp nhau mới đưa ra kết luận.
-- **Xem phản ví dụ:** phát lại chuỗi trên băng của hai máy, xem BFS trên đồ thị tích từng bước.
-- **Kiểm thử trên giao diện:** chạy 52 ca chuẩn và benchmark.
-
 ## Bốn màn hình
 
 | Màn hình | Dùng để |
@@ -77,6 +68,40 @@ Khi phát băng: **Space** để phát hoặc dừng, **← / →** để lùi h
 - **Văn phạm chính quy:** A gồm `S → aA`, `A → bA | b`; B gồm `S → Sb | ab`. Hai văn phạm sinh cùng ngôn ngữ `ab`, `abb`, `abbb`, … Mỗi văn phạm phải cùng là tuyến tính phải hoặc cùng là tuyến tính trái, mỗi luật một dòng.
 - **File:** `test-cases/suffix-01.jff` và `suffix-10.jff` cho phản ví dụ `01`. `invalid-epsilon.jff` để xem thông báo từ chối ε-NFA.
 
+## Kiểm tra
+
+| Lệnh | Làm gì |
+|---|---|
+| `npm test` | Chạy 303 test cho phần lõi và giao diện |
+| `npm run verify` | Thử vét cạn 3.000 cặp DFA và so sánh phản ví dụ của 3 thuật toán |
+| `npm run bench` | Đo thời gian 3 thuật toán với n = 5, 10, 20, 40, 80 |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+
+## Cấu trúc thư mục
+
+```
+src/
+  core/
+    model/        mô hình DFA, kiểm tra đầu vào, chuẩn hóa (thêm trạng thái chết), mô phỏng δ̂
+    algorithms/   Product + BFS, Hopcroft–Karp, Table-Filling và phần đối chứng kết quả
+    convert/      RE → ε-NFA → DFA, văn phạm chính quy → DFA, xây dựng tập con
+    io/           đọc ghi JFLAP, đọc chuỗi trên băng
+    samples/      52 ca chuẩn và bộ đo benchmark
+  ui/
+    screens/      các màn hình: bàn làm việc, sửa máy, đồ thị tích, đối chứng, kiểm thử
+    components/   băng, nút phát lại, vẽ đồ thị (canvas/)
+    styles/       CSS
+  assets/fonts/   phông chữ
+tests/            test phần lõi và giao diện
+test-cases/       file mẫu để nạp vào app hoặc JFLAP
+scripts/          benchmark và kiểm chứng vét cạn
+docs/             đánh giá kỹ thuật
+```
+
+## Tài liệu
+
+Xem [đánh giá kỹ thuật](docs/TECHNICAL_EVALUATION.md) cho lập luận đúng đắn, độ phức tạp, kết quả kiểm thử và giới hạn.
+
 ## Kịch bản demo 8 phút
 
 | Thời gian | Thao tác và điều cần giải thích |
@@ -87,13 +112,3 @@ Khi phát băng: **Space** để phát hoặc dừng, **← / →** để lùi h
 | 4:20–5:25 | Xem Đối chứng thuật toán. Giải thích vòng 0 của Table-Filling và một lần gộp nhóm Union-Find. |
 | 5:25–6:40 | Nạp mẫu có bảng chữ cái khác nhau hoặc thiếu cạnh. Chỉ trạng thái chết và việc dùng hợp hai bảng chữ cái. Mở `invalid-epsilon.jff` để trình diễn lỗi. |
 | 6:40–8:00 | Chạy bộ ca chuẩn và benchmark n = 80. So sánh lượng công việc trên hai chu trình dài 80 và 79. |
-
-## Cấu trúc thư mục
-
-- `src/core/`: mô hình DFA, kiểm tra đầu vào, chuẩn hóa, chuyển RE và văn phạm, đọc ghi JFLAP.
-- `src/core/algorithms/`: 3 thuật toán kiểm tra tương đương.
-- `src/workbench/`, `src/components/canvas/`: giao diện và vẽ đồ thị.
-- `tests/`: test phần lõi và giao diện. `test-cases/`: file mẫu để nạp vào app hoặc JFLAP.
-- `scripts/`: benchmark và kiểm chứng vét cạn.
-
-Xem thêm [đánh giá kỹ thuật](docs/TECHNICAL_EVALUATION.md) cho lập luận đúng đắn, độ phức tạp, kết quả kiểm thử và giới hạn, và [khai báo sử dụng AI](AI_USAGE.md).

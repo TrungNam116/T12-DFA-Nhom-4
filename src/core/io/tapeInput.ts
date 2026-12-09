@@ -1,4 +1,4 @@
-import { isEpsilon } from './validator';
+import { isEpsilon } from '../model/validator';
 
 function readJsonSymbols(text: string): string[] | undefined {
   try {

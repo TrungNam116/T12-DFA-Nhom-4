@@ -16,7 +16,13 @@ Nhập hai DFA A và B, kiểm tra L(A) = L(B). Nếu hai ngôn ngữ khác nhau
 
 ## Cài đặt và chạy
 
-Cần Node.js 22.12 trở lên.
+Cần Node.js 22.12 trở lên. Kiểm tra phiên bản:
+
+```sh
+node -v
+```
+
+Nếu báo không tìm thấy lệnh, hoặc phiên bản thấp hơn v22.12, tải bản **LTS** tại https://nodejs.org rồi cài đặt. Cài xong, mở lại terminal và chạy `node -v` lần nữa. Sau đó chạy:
 
 ```sh
 npm install

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
-import type { Point } from '../../../core/model/dfa';
+import type { Point } from '../../core/model/dfa';
 import { WIDTH } from './layout';
 
 export interface GraphCamera {

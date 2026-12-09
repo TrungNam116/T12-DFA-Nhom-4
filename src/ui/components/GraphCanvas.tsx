@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import type { DFA, Point } from '../../../core/model/dfa';
+import type { DFA, Point } from '../../core/model/dfa';
 import { edgeGeometry, edgeKey, layout, WIDTH } from './layout';
 import type { DiagramEdge, DiagramNode } from './layout';
 import { useGraphCamera } from './useGraphCamera';

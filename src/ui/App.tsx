@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ProjectCover } from './ProjectCover';
-import Workbench from './Workbench';
+import { ProjectCover } from './screens/ProjectCover';
+import Workbench from './screens/Workbench';
 
 const isWorkbench = () => ['#ban-lam-viec', '#workspace'].includes(window.location.hash);
 
-export function ProjectScreens() {
+export function App() {
   const [open, setOpen] = useState(isWorkbench);
   const coverScreen = useRef<HTMLDivElement>(null);
   const deskScreen = useRef<HTMLDivElement>(null);

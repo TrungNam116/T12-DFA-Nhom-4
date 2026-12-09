@@ -52,10 +52,10 @@ export function PlaybackControls({ playback, label }: { playback: ReturnType<typ
   const { at, last, playing, speed, seek, toggle, setSpeed } = playback;
   const speedId = useId();
   return <div className="playback" aria-label={label}>
-    <button type="button" onClick={() => seek(0)} disabled={!at && !playing} aria-label="Đặt lại"><Icon kind="reset"/></button>
-    <button type="button" onClick={() => seek(at-1)} disabled={!at} aria-label="Bước trước"><Icon kind="left"/></button>
+    <button type="button" onClick={() => seek(0)} disabled={!at && !playing} aria-label="Đặt lại" title="Đặt lại"><Icon kind="reset"/></button>
+    <button type="button" onClick={() => seek(at-1)} disabled={!at} aria-label="Bước trước" title="Bước trước"><Icon kind="left"/></button>
     <button type="button" className="play-button" onClick={toggle} disabled={!last}><Icon kind={playing ? 'pause' : 'play'}/>{playing ? 'Tạm dừng' : 'Phát'}</button>
-    <button type="button" onClick={() => seek(at+1)} disabled={at >= last} aria-label="Bước sau"><Icon kind="right"/></button>
+    <button type="button" onClick={() => seek(at+1)} disabled={at >= last} aria-label="Bước sau" title="Bước sau"><Icon kind="right"/></button>
     <label className="speed-label" htmlFor={speedId}>Tốc độ</label>
     <select id={speedId} value={speed} onChange={event => setSpeed(Number(event.target.value))}><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select>
     <output className="step-display">{at} / {last}</output>

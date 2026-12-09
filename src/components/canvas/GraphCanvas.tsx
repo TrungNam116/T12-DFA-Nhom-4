@@ -171,9 +171,9 @@ export function GraphCanvas({ label, nodes, edges, accent = 'product', active, a
       {travelPath && <circle ref={travel} className="travel-head" r="4" style={{ offsetPath: `path("${travelPath}")` }}/>}
     </svg>
     {editable && <div className="graph-zoom" role="group" aria-label={'Thu phóng ' + label}>
-      <button type="button" aria-label="Thu nhỏ đồ thị" disabled={camera.scale <= .075} onClick={() => zoom(1 / 1.25)}>−</button>
+      <button type="button" aria-label="Thu nhỏ đồ thị" title="Thu nhỏ đồ thị" disabled={camera.scale <= .075} onClick={() => zoom(1 / 1.25)}>−</button>
       <output aria-label="Mức thu phóng">{Math.round(camera.scale * 100)}%</output>
-      <button type="button" aria-label="Phóng lớn đồ thị" disabled={camera.scale >= 4} onClick={() => zoom(1.25)}>+</button>
+      <button type="button" aria-label="Phóng lớn đồ thị" title="Phóng lớn đồ thị" disabled={camera.scale >= 4} onClick={() => zoom(1.25)}>+</button>
       <button type="button" onClick={showAll}>Vừa khung</button>
     </div>}
   </div>;

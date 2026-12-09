@@ -3,17 +3,38 @@ import { formatWord } from '../core/dfa';
 import { PlaybackControls } from './PlaybackControls';
 import type { usePlayback } from './PlaybackControls';
 import type { FormEvent } from 'react';
+import type { simulateTotalDFA } from '../core/simulate';
 
-export function Tape({ word, text, alphabet, onText, onRun, playback }: {
+type Run = ReturnType<typeof simulateTotalDFA>;
+
+// Ghi lại bằng chữ các bước đã đọc tới bước đang xem
+function describeSteps(runs: { A: Run; B: Run }, at: number, length: number) {
+  const start = (run: Run) => run.steps[0]?.currentState ?? run.finalState;
+  const result = (run: Run) => run.accepted ? 'chấp nhận' : 'từ chối';
+  const lines = [`Bắt đầu · A ở ${start(runs.A)} · B ở ${start(runs.B)}`];
+  for (let i = 0; i < at; i++) {
+    const a = runs.A.steps[i], b = runs.B.steps[i];
+    lines.push(`Bước ${i + 1} · đọc ${a.symbol} · A: ${a.currentState} → ${a.nextState} · B: ${b.currentState} → ${b.nextState}`);
+  }
+  if (at === length) lines.push(`Kết quả · A ${result(runs.A)}, B ${result(runs.B)}`);
+  return lines;
+}
+
+export function Tape({ word, text, alphabet, onText, onRun, playback, runs }: {
   word: string[] | null;
   text: string;
   alphabet: readonly string[];
   onText: (text: string) => void;
   onRun: (event: FormEvent) => void;
   playback: ReturnType<typeof usePlayback>;
+  runs?: { A: Run; B: Run } | null;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLSpanElement>(null);
+  const log = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight; // luôn thấy bước mới nhất
+  }, [playback.at, word]);
   useLayoutEffect(() => {
     const box = scroll.current;
     const cell = current.current;
@@ -40,6 +61,9 @@ export function Tape({ word, text, alphabet, onText, onRun, playback }: {
             className={`tape-cell${index + 1 === playback.at ? ' tape-current' : index < playback.at ? ' tape-read' : ''}`}>{symbol}</span>)}
       </div>
       <PlaybackControls playback={playback} label="Điều khiển băng kiểm chứng"/>
+      {runs && word && <ol ref={log} className="tape-steps" aria-label="Các bước đã đọc" aria-live="polite">
+        {describeSteps(runs, Math.min(playback.at, word.length), word.length).map((line, index) => <li key={index}>{line}</li>)}
+      </ol>}
     </div>
   </section>;
 }

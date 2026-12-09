@@ -9,6 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "bench": "tsx scripts/benchmark.ts",
+    "verify": "tsx scripts/verify.ts",
     "preview": "vite preview"
   },
   "dependencies": {

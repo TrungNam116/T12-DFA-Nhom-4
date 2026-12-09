@@ -193,7 +193,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
           onKeyDown={event => tabKey(event,index)} onClick={() => setTab(index)}>{view}</button>)}
         <span className="method-label" aria-hidden="true">L(A) △ L(B)</span>
       </div>
-      {notice && <div className={`notice ${notice.error ? 'notice-error' : ''}`} role={notice.error ? 'alert' : 'status'}><span>{notice.text}</span><button type="button" aria-label="Đóng thông báo" onClick={() => setNotice(undefined)}><Icon kind="close"/></button></div>}
+      {notice && <div className={`notice ${notice.error ? 'notice-error' : ''}`} role={notice.error ? 'alert' : 'status'}><span>{notice.text}</span><button type="button" aria-label="Đóng thông báo" title="Đóng thông báo" onClick={() => setNotice(undefined)}><Icon kind="close"/></button></div>}
       <div className="view-panel" id="view-panel" role="tabpanel" aria-labelledby={'view-tab-' + tab} tabIndex={0}>
         <div hidden={tab !== 0}>
           <section className={`verdict ${equivalent === undefined ? 'verdict-idle' : equivalent ? 'verdict-ok' : 'verdict-no'}`} aria-label="Kết luận" aria-live="polite">
@@ -214,7 +214,7 @@ export default function Workbench({ visible = true }: { visible?: boolean }) {
     </main>
     <dialog ref={dialog} className={source === 'grammar' ? 're-dialog grammar-dialog' : 're-dialog'} aria-labelledby="generation-title">
       <form onSubmit={generate}>
-        <div className="box-heading"><h2 id="generation-title">Sinh hai DFA</h2><button type="button" aria-label="Đóng" onClick={() => dialog.current?.close()}><Icon kind="close"/></button></div>
+        <div className="box-heading"><h2 id="generation-title">Sinh hai DFA</h2><button type="button" aria-label="Đóng" title="Đóng" onClick={() => dialog.current?.close()}><Icon kind="close"/></button></div>
         <div className="dialog-body">
           <label>Nguồn <select autoFocus value={source} onChange={event => {
             setSource(event.target.value === 'grammar' ? 'grammar' : 'regex');
@@ -254,6 +254,7 @@ function EditorDesk({ enabled, tapeKey, inputs, pair, playWord, wordText, setWor
   onFile:(side:Side,file:File)=>Promise<void>; onExport:(side:Side,format:'jff'|'json')=>void; onDraftValidity:(side:Side,valid:boolean)=>void;
 }) {
   const playback = usePlayback(playWord?.length ?? 0, enabled, tapeKey);
+  const runs = pair && playWord ? { A: simulateTotalDFA(pair.left.dfa,playWord), B: simulateTotalDFA(pair.right.dfa,playWord) } : null;
   const alphabet = pair?.alphabet ?? [...new Set(sides.flatMap(side => {
     const input = inputs[side];
     if (!record(input) || !Array.isArray(input.alphabet)) return [];
@@ -264,11 +265,11 @@ function EditorDesk({ enabled, tapeKey, inputs, pair, playWord, wordText, setWor
       {sides.map(side => {
         const machine = side === 'A' ? pair?.left : pair?.right;
         return <MachineEditor key={side + '-' + sampleKey + '-' + versions[side]} side={side} input={inputs[side]} normalized={machine} sampleKey={sampleKey}
-          simulate={machine && playWord ? simulateTotalDFA(machine.dfa,playWord) : undefined} step={playback.at} animation={playback.animated}
+          simulate={machine && runs ? runs[side] : undefined} step={playback.at} animation={playback.animated}
           onChange={value => onChange(side,value)} onLayout={positions => onLayout(side,positions)} onFile={file => onFile(side,file)}
           onExport={format => onExport(side,format)} onDraftValidity={valid => onDraftValidity(side,valid)}/>;
       })}
     </div>
-    <Tape word={playWord} text={wordText} alphabet={alphabet} onText={setWordText} onRun={runWord} playback={playback}/>
+    <Tape word={playWord} text={wordText} alphabet={alphabet} onText={setWordText} onRun={runWord} playback={playback} runs={runs}/>
   </>;
 }

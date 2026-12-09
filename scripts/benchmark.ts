@@ -1,4 +1,4 @@
-import { benchmarkCases, runBenchmark, sizes } from '../src/core/benchmark';
+import { benchmarkCases, runBenchmark, sizes } from '../src/core/samples/benchmark';
 
 const rows = sizes.flatMap(n => benchmarkCases(n).flatMap(scenario => runBenchmark(scenario)));
 const output = ['| n | Kịch bản | Thuật toán | Kết luận | Cặp/ô | Cạnh | Thao tác | Trung vị ms |', '|---:|---|---|---|---:|---:|---:|---:|'];

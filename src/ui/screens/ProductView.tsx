@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { GraphCanvas, dfaDiagram } from '../components/canvas/GraphCanvas';
 import type { DiagramEdge } from '../components/canvas/layout';
-import { pairKey, productGraph } from '../core/algorithms/productBfs';
-import type { ProductTrace } from '../core/algorithms/productBfs';
-import type { Comparison } from '../core/compare';
-import { formatWord } from '../core/dfa';
-import { PlaybackControls, usePlayback } from './PlaybackControls';
+import { pairKey, productGraph } from '../../core/algorithms/productBfs';
+import type { ProductTrace } from '../../core/algorithms/productBfs';
+import type { Comparison } from '../../core/algorithms/compare';
+import { formatWord } from '../../core/model/dfa';
+import { PlaybackControls, usePlayback } from '../components/PlaybackControls';
 
 const pairLabel = (pair: readonly string[]) => '(' + pair.join(', ') + ')';
 const plotLimit = 32;

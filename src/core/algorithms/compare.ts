@@ -1,8 +1,8 @@
-import { productBfs } from './algorithms/productBfs';
-import { hopcroftKarp } from './algorithms/hopcroftKarp';
-import { tableFilling } from './algorithms/tableFilling';
-import { normalizePair } from './normalize';
-import { simulateTotalDFA } from './simulate';
+import { productBfs } from './productBfs';
+import { hopcroftKarp } from './hopcroftKarp';
+import { tableFilling } from './tableFilling';
+import { normalizePair } from '../model/normalize';
+import { simulateTotalDFA } from '../model/simulate';
 
 export const algorithmNames = ['Product Automaton + BFS', 'Hopcroft–Karp', 'Table-Filling'];
 

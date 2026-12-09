@@ -1,4 +1,4 @@
-import type { Pair } from '../normalize';
+import type { Pair } from '../model/normalize';
 import { clock, reconstruct } from './shared';
 import type { Parent, Result, StatePair } from './shared';
 

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import Workbench from '../src/workbench/Workbench';
+import Workbench from '../src/ui/screens/Workbench';
 
 const run = () => fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra tương đương' }));
 const view = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));

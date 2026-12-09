@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import type { Comparison } from '../core/compare';
-import { algorithmNames } from '../core/compare';
-import { formatWord } from '../core/dfa';
-import type { Mark, TableState } from '../core/algorithms/tableFilling';
+import type { Comparison } from '../../core/algorithms/compare';
+import { algorithmNames } from '../../core/algorithms/compare';
+import { formatWord } from '../../core/model/dfa';
+import type { Mark, TableState } from '../../core/algorithms/tableFilling';
 
 const label = (state: TableState) => state.side + '·' + state.name;
 const markText = (mark: Mark | null) => !mark ? 'Chưa phân biệt' : mark.symbol === null ? 'Vòng 0 · ε · Khác tính chấp nhận' : 'Vòng ' + mark.round + ' · Ký hiệu ' + mark.symbol;

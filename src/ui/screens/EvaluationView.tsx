@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { benchmarkCases, runBenchmark, sizes } from '../core/benchmark';
-import type { BenchRow } from '../core/benchmark';
-import { algorithmNames, compareDfas } from '../core/compare';
-import { formatWord } from '../core/dfa';
-import { categories, samples } from '../core/fixtures';
-import type { Sample } from '../core/fixtures';
+import { benchmarkCases, runBenchmark, sizes } from '../../core/samples/benchmark';
+import type { BenchRow } from '../../core/samples/benchmark';
+import { algorithmNames, compareDfas } from '../../core/algorithms/compare';
+import { formatWord } from '../../core/model/dfa';
+import { categories, samples } from '../../core/samples/fixtures';
+import type { Sample } from '../../core/samples/fixtures';
 
 function check(sample: Sample) {
   try {

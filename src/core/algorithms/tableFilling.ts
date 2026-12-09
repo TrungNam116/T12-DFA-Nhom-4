@@ -1,4 +1,4 @@
-import type { Pair } from '../normalize';
+import type { Pair } from '../model/normalize';
 import { clock } from './shared';
 import type { Result } from './shared';
 

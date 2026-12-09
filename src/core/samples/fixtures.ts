@@ -1,7 +1,7 @@
 import type { DFA } from '../model/dfa';
 import { regexPairToDfas, regexToDfa } from '../convert/regexToDfa';
-import suffix01 from '../../../test-cases/suffix-01.json';
-import suffix10 from '../../../test-cases/suffix-10.json';
+import suffix01 from '../../../examples/suffix-01.json';
+import suffix10 from '../../../examples/suffix-10.json';
 
 /** Dựng các máy mẫu từ δ, để test và demo dùng chung cùng một dữ liệu. */
 export function machine(states: string[], alphabet: string[], acceptingStates: string[], move: (q: string, a: string) => string | undefined, startState = states[0]): DFA {

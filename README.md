@@ -66,7 +66,7 @@ Khi phát băng: **Space** để phát hoặc dừng, **← / →** để lùi h
 - **Mẫu có sẵn:** giữ mẫu *Kết thúc bằng 01 / 10*, kết quả là khác nhau với phản ví dụ `01`.
 - **Biểu thức chính quy:** `(aa)*` và `(aa+aaaa)*` là tương đương. Hỗ trợ `+` hoặc `|` cho phép hợp, `*`, ngoặc, `ε` và `∅`.
 - **Văn phạm chính quy:** A gồm `S → aA`, `A → bA | b`; B gồm `S → Sb | ab`. Hai văn phạm sinh cùng ngôn ngữ `ab`, `abb`, `abbb`, … Mỗi văn phạm phải cùng là tuyến tính phải hoặc cùng là tuyến tính trái, mỗi luật một dòng.
-- **File:** `test-cases/suffix-01.jff` và `suffix-10.jff` cho phản ví dụ `01`. `invalid-epsilon.jff` để xem thông báo từ chối ε-NFA.
+- **File:** `examples/suffix-01.jff` và `suffix-10.jff` cho phản ví dụ `01`. `invalid-epsilon.jff` để xem thông báo từ chối ε-NFA.
 
 ## Kiểm tra
 
@@ -88,12 +88,13 @@ src/
     io/           đọc ghi JFLAP, đọc chuỗi trên băng
     samples/      52 ca chuẩn và bộ đo benchmark
   ui/
-    screens/      các màn hình: bàn làm việc, sửa máy, đồ thị tích, đối chứng, kiểm thử
-    components/   băng, nút phát lại, vẽ đồ thị (canvas/)
+    App.tsx       khung chính: chuyển giữa trang bìa và bàn làm việc
+    screens/      các màn hình: trang bìa, bàn làm việc, đồ thị tích, đối chứng, kiểm thử
+    components/   khung sửa máy, băng, nút phát lại, vẽ đồ thị
     styles/       CSS
   assets/fonts/   phông chữ
 tests/            test phần lõi và giao diện
-test-cases/       file mẫu để nạp vào app hoặc JFLAP
+examples/         file mẫu để nạp vào app hoặc JFLAP
 scripts/          benchmark và kiểm chứng vét cạn
 docs/             đánh giá kỹ thuật
 ```

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { GraphCanvas, dfaDiagram } from '../components/canvas/GraphCanvas';
-import type { DiagramEdge } from '../components/canvas/layout';
+import { GraphCanvas, dfaDiagram } from '../components/GraphCanvas';
+import type { DiagramEdge } from '../components/layout';
 import { pairKey, productGraph } from '../../core/algorithms/productBfs';
 import type { ProductTrace } from '../../core/algorithms/productBfs';
 import type { Comparison } from '../../core/algorithms/compare';

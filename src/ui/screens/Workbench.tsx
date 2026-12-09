@@ -17,7 +17,7 @@ import { formatTapeInput, readTapeWord } from '../../core/io/tapeInput';
 import { parseDfaJson, record, requireDFA } from '../../core/model/validator';
 import { AlgorithmView } from './AlgorithmView';
 import { EvaluationView } from './EvaluationView';
-import { MachineEditor } from './MachineEditor';
+import { MachineEditor } from '../components/MachineEditor';
 import { Icon, usePlayback } from '../components/PlaybackControls';
 import { ProductView } from './ProductView';
 import { Tape } from '../components/Tape';

@@ -39,11 +39,13 @@ Chuẩn hóa tốn \(O(Nk)\) ngoài số đo thuật toán. Số thao tác dùng
 | Toàn bộ ca chuẩn | 52 | 52 đạt |
 
 - **Vitest:** 2 tệp, 303 ca đạt. Trong đó có 200 cặp DFA ngẫu nhiên tái lập bằng seed `20261119`, kích thước 2–15, gồm DFA đủ cạnh, khuyết cạnh, khác Σ và các cặp tương đương. Cả 200 cặp có kết luận nhất quán. Mỗi lời chứng phân biệt được hai máy khi mô phỏng. Độ dài lời chứng BFS không vượt các lời chứng đối chứng.
+- **Kiểm chứng vét cạn (`npm run verify`):** đối chứng độc lập, không dùng mô phỏng của chương trình. 3.000 cặp DFA ngẫu nhiên 1–4 trạng thái trên {a, b}, có khuyết cạnh, được so với việc thử mọi chuỗi dài tới 8. Sau khi thêm trạng thái chết mỗi máy có tối đa 5 trạng thái, nên nếu hai máy khác nhau thì luôn có chuỗi phân biệt dài không quá 5 + 5 − 2 = 8. Kết quả: 3.000/3.000 cặp đúng (416 tương đương, 2.584 khác nhau), phản ví dụ BFS trùng chuỗi ngắn nhất tìm bằng vét cạn ở mọi cặp.
+- **So sánh phản ví dụ (`npm run verify`):** 60.000 cặp DFA đủ cạnh, 2–10 trạng thái, 1–3 ký hiệu, có 50.114 cặp khác nhau. Hopcroft–Karp trả đúng chuỗi của BFS ở cả 50.114 cặp. Table-Filling luôn cùng độ dài với BFS nhưng chỉ trùng chuỗi ở 45.496 cặp, ví dụ BFS ra `ab` còn Table-Filling ra `cc`. Vì vậy ứng dụng lấy chuỗi của BFS làm phản ví dụ chính: chỉ BFS được chứng minh là nhỏ nhất theo thứ tự từ điển.
 - **Văn phạm:** kiểm tra ví dụ Chương 4, cả hai mục của Bài 5 Chương 3, ký hiệu nhiều ký tự, luật ε, lỗi khai báo và luồng nhập hai văn phạm để tìm phản ví dụ.
 - **Ca xác định:** gồm đổi tên trạng thái, bản 4 trạng thái và bản tối giản 2 trạng thái, trạng thái không đạt tới, Dead State, chia hết cho 3, phản ví dụ ε, hai lời chứng dài một ký hiệu, chuỗi dài 15, cặp 20 × 20, NFA và JSON/JFLAP hỏng. Các ca có lời chứng định trước kiểm tra cả nội dung dãy ký hiệu.
-- **Chrome:** kiểm tra ở 1366×768, 1920×1080, 1024×768, 768×1024, 390×844 và 320×700. Đi qua bốn góc nhìn, kéo trạng thái, tự bố trí, sửa bảng chuyển, giữ bản nháp JSON khi đổi tab, phát lại bằng bàn phím, nhập và xuất JFLAP rồi nhập lại, chặn ε-NFA, sinh từ RE và chạy suite trên giao diện. Trình duyệt chặn mọi URL ngoài máy và không ghi nhận yêu cầu ngoài máy.
+- **Giao diện (tự động):** 7 ca trong `tests/workbench.test.tsx` chạy trên jsdom bằng Testing Library, gồm bấm nút, nhập chuỗi, phát băng, sinh DFA từ văn phạm và kiểm tra dòng mô tả từng bước dưới băng.
+- **Chrome (thủ công, 09/12/2026):** chạy bản build (`npm run preview`) trên Chrome, Windows, cửa sổ rộng khoảng 1820 px. Đã thử và đạt: mẫu `01 / 10` cho phản ví dụ `01`; nạp phản ví dụ, phát băng bằng nút và phím Space, ← / →; phát BFS trên Đồ thị tích; Đối chứng thuật toán báo 3/3 cùng kết luận; bộ ca chuẩn 52/52; benchmark mọi quy mô cho số liệu khớp bảng bên dưới; RE `(aa)*` và `(aa+aaaa)*` tương đương; văn phạm tuyến tính phải và trái sinh cùng ngôn ngữ; nhập `suffix-01.jff` và `suffix-10.jff`; xuất A ra `.jff` rồi nhập lại, máy giữ nguyên; nhập `invalid-epsilon.jff` bị từ chối và máy cũ không đổi; so sánh hai máy khác bảng chữ cái ({0, 1} và {a, b}) gộp Σ và thêm `q_dead` đúng. Chưa thử thủ công ở các kích thước màn hình khác.
 - **Đối chứng JFLAP:** trong `test-cases/`, mở `suffix-01.jff` và `suffix-10.jff`, chạy `01` để mong đợi A nhận và B từ chối. Ca lỗi `invalid-epsilon.jff` dùng để thử bộ nhập. Tệp đã được kiểm tra bằng vòng xuất/nhập của ứng dụng, chưa chạy trên phần mềm JFLAP độc lập.
-- **Chuyển màn hình:** trang bìa và bàn làm việc dùng chung nền hồ, khung căn giữa và hiệu ứng lá rơi. Kiểm tra trên Chrome ở sáu kích thước cho thấy đổi màn hình giữ nguyên vị trí khung và dữ liệu đang xem. Nội dung dài cuộn trong khung.
 
 ## Benchmark đã chạy
 
@@ -109,7 +111,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 | Giao diện | React cho component và trạng thái. SVG tự tính tọa độ và cạnh, CSS để trình bày, WAAPI cho đầu đọc chuyển động trong chế độ phát |
 | Phông chữ | TP Han Zi và VL Emphatic từ tệp nhóm cung cấp. IBM Plex Mono từ Fontsource dùng cho ký hiệu và dữ liệu. Các phông được đóng gói vào bản build. |
 | Build và đo | TypeScript strict, Vite, tsx, bộ đo `performance.now()` |
-| Kiểm thử | Vitest, Testing Library, jsdom. Chrome qua Playwright để kiểm tra luồng tương tác |
+| Kiểm thử | Vitest, Testing Library, jsdom. `scripts/verify.ts` kiểm chứng vét cạn bằng mã dự án, không dùng thư viện kiểm thử |
 
 ## Giới hạn và hướng cải tiến
 
@@ -119,6 +121,7 @@ Ca 80 × 79 buộc BFS duyệt 6.320 cặp. Hopcroft–Karp xét 159 lượt c�
 - Bộ JFLAP nhắm tới FA đơn định. JFLAP suy ra Σ từ nhãn cạnh. Tệp do T12 xuất ghi thêm chú thích XML để giữ ký hiệu đã khai báo nhưng không xuất hiện trên cạnh. Với tệp ngoài không có cạnh hoặc Σ, trình nhập mặc định dùng {a}. Tập ngôn ngữ khi đó là ∅ hoặc {ε} theo trạng thái đầu.
 - Số đo thời gian chịu ảnh hưởng của trình duyệt, tiến trình hệ thống, JIT và độ phân giải đồng hồ. Một kết quả 0.000 ms cho ca nhỏ có thể là thấp hơn độ phân giải hiển thị. Benchmark CLI đo riêng sau chuẩn hóa và dùng trung vị để giảm ảnh hưởng của lần chạy đột biến.
 - Bench trong trình duyệt đo trên luồng giao diện. Với dữ liệu lớn hơn các mốc đã chọn cần Web Worker để giữ tương tác. Vài loại đồ thị dày vẫn có cạnh giao nhau. Có thể kéo các đỉnh và dùng bảng chuyển để xem chính xác.
+- Khi có trạng thái chết, đồ thị có nhiều cạnh đi vào `q_dead` chồng lên nhau, khó đọc. Dùng **Tự bố trí**, kéo đỉnh hoặc xem **Bảng chuyển** để đọc chính xác. Trục biểu đồ benchmark chia theo số lẻ, có thể làm tròn mốc chia.
 - Phần chuyển động phục vụ việc tìm và đọc lời chứng. Bước bàn phím hiển thị ngay. Chế độ giảm chuyển động giữ các trạng thái được tô và bỏ đầu đọc chuyển dọc cạnh.
 
 ## Tài liệu đối chiếu

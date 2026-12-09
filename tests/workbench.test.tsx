@@ -18,6 +18,15 @@ describe('Bàn làm việc T12', () => {
     fireEvent.keyDown(screen.getByRole('tabpanel'), { key: 'ArrowRight' });
     expect(editor('A').getByText('Chấp nhận')).toBeInTheDocument();
     expect(editor('B').getByText('Từ chối')).toBeInTheDocument();
+    const steps = within(screen.getByRole('list', { name: 'Các bước đã đọc' }));
+    expect(steps.getAllByRole('listitem').map(item => item.textContent)).toEqual([
+      'Bắt đầu · A ở q0 · B ở q0',
+      'Bước 1 · đọc 0 · A: q0 → q1 · B: q0 → q0',
+      'Bước 2 · đọc 1 · A: q1 → q2 · B: q0 → q1',
+      'Kết quả · A chấp nhận, B từ chối',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Bước trước' }));
+    expect(steps.getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('nạp mẫu chữ và dấu rồi chạy chuỗi a@ trên hai DFA', () => {

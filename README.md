@@ -96,12 +96,13 @@ src/
 tests/            test phần lõi và giao diện
 examples/         file mẫu để nạp vào app hoặc JFLAP
 scripts/          benchmark và kiểm chứng vét cạn
-docs/             đánh giá kỹ thuật
+docs/             đánh giá kỹ thuật và khai báo sử dụng AI
 ```
 
 ## Tài liệu
 
-Xem [đánh giá kỹ thuật](docs/TECHNICAL_EVALUATION.md) cho lập luận đúng đắn, độ phức tạp, kết quả kiểm thử và giới hạn.
+- [Đánh giá kỹ thuật](docs/TECHNICAL_EVALUATION.md): lập luận đúng đắn, độ phức tạp, kết quả kiểm thử và giới hạn.
+- [Khai báo sử dụng AI](docs/AI_USAGE.md): công cụ hỗ trợ, phạm vi sử dụng và phần kiểm chứng của nhóm.
 
 ## Kịch bản demo 8 phút
 

@@ -8,11 +8,11 @@ Nhập hai DFA A và B, kiểm tra L(A) = L(B). Nếu hai ngôn ngữ khác nhau
 
 | Họ tên | MSSV | Phần việc |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
+| Phạm Tấn Trung Nam | 31241020538 | |
+| Phạm Trần Minh Thư | 31241025703 | |
+| Ngô Đỗ Nhật Minh | 31241025709 | |
+| Nguyễn Duy Thành Vũ | 31241020208 | |
+| Nguyễn Văn Tuấn Đạt | 31241020801 | |
 
 ## Chức năng chính
 
@@ -96,12 +96,11 @@ src/
 tests/            test phần lõi và giao diện
 examples/         file mẫu để nạp vào app hoặc JFLAP
 scripts/          benchmark và kiểm chứng vét cạn
-docs/             đánh giá kỹ thuật và khai báo sử dụng AI
+docs/             khai báo sử dụng AI
 ```
 
 ## Tài liệu
 
-- [Đánh giá kỹ thuật](docs/TECHNICAL_EVALUATION.md): lập luận đúng đắn, độ phức tạp, kết quả kiểm thử và giới hạn.
 - [Khai báo sử dụng AI](docs/AI_USAGE.md): công cụ hỗ trợ, phạm vi sử dụng và phần kiểm chứng của nhóm.
 
 ## Kịch bản demo 8 phút

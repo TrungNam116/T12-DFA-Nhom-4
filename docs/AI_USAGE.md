@@ -4,4 +4,4 @@ Trong quá trình phát triển đồ án T12, nhóm 4 có sử dụng **OpenAI 
 
 Trên cơ sở đó, các thành viên trong nhóm đã trực tiếp đối chiếu lại toàn bộ nội dung với giáo trình, đọc hiểu, tái cấu trúc và chú thích lại mã nguồn các thuật toán cốt lõi (`Product + BFS`, `Hopcroft–Karp`, `Table-Filling`), kiểm chứng bằng kịch bản vét cạn (`scripts/verify.ts`), chạy thử thủ công các luồng trên trình duyệt và phân tích số liệu. Kết quả nhóm tự chạy và đối chiếu đạt `303/303` test (`npm test`), `3.000/3.000` cặp vét cạn đúng và `60.000` cặp ngẫu nhiên khớp độ dài phản ví dụ (`npm run verify`).
 
-Phần phân công thành viên và đóng góp thực tế được trình bày tại `README.md`. Mỗi thành viên đều nắm vững cơ chế hoạt động của phần mình phụ trách (quy tắc XOR, cách dựng lại lời chứng, trạng thái chết, quan hệ tương đương trong Union-Find, vòng đánh dấu của Table-Filling) và chịu trách nhiệm về độ chính xác của sản phẩm đã nộp.
+Mỗi thành viên đều nắm vững cơ chế hoạt động của phần mình phụ trách (quy tắc XOR, cách dựng lại lời chứng, trạng thái chết, quan hệ tương đương trong Union-Find, vòng đánh dấu của Table-Filling) và chịu trách nhiệm về độ chính xác của sản phẩm đã nộp.

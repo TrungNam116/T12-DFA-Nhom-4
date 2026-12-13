@@ -6,13 +6,13 @@ Nhập hai DFA A và B, kiểm tra L(A) = L(B). Nếu hai ngôn ngữ khác nhau
 
 ## Thành viên
 
-| Họ tên | MSSV | Phần việc |
-|---|---|---|
-| Phạm Tấn Trung Nam | 31241020538 | |
-| Phạm Trần Minh Thư | 31241025703 | |
-| Ngô Đỗ Nhật Minh | 31241025709 | |
-| Nguyễn Duy Thành Vũ | 31241020208 | |
-| Nguyễn Văn Tuấn Đạt | 31241020801 | |
+| Họ tên | MSSV |
+|---|---|
+| Phạm Tấn Trung Nam | 31241020538 |
+| Phạm Trần Minh Thư | 31241025703 |
+| Ngô Đỗ Nhật Minh | 31241025709 |
+| Nguyễn Duy Thành Vũ | 31241020208 |
+| Nguyễn Văn Tuấn Đạt | 31241020801 |
 
 ## Chức năng chính
 

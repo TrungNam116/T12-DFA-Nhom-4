@@ -102,14 +102,3 @@ docs/             khai báo sử dụng AI
 ## Tài liệu
 
 - [Khai báo sử dụng AI](docs/AI_USAGE.md): công cụ hỗ trợ, phạm vi sử dụng và phần kiểm chứng của nhóm.
-
-## Kịch bản demo 8 phút
-
-| Thời gian | Thao tác và điều cần giải thích |
-|---|---|
-| 0:00–1:00 | Mở mẫu hậu tố `01` và `10`. Dùng bảng chuyển để chỉ (Q, Σ, δ, q₀, F). |
-| 1:00–2:30 | So sánh, nạp `01` lên băng. Sau hai bước, chỉ A ở trạng thái chấp nhận còn B thì không. |
-| 2:30–4:20 | Qua Đồ thị tích. Mở rộng từng bước, chỉ hàng đợi FIFO, cặp lệch, đường đỏ, và giải thích vì sao `01` là phản ví dụ ngắn nhất. |
-| 4:20–5:25 | Xem Đối chứng thuật toán. Giải thích vòng 0 của Table-Filling và một lần gộp nhóm Union-Find. |
-| 5:25–6:40 | Nạp mẫu có bảng chữ cái khác nhau hoặc thiếu cạnh. Chỉ trạng thái chết và việc dùng hợp hai bảng chữ cái. Mở `invalid-epsilon.jff` để trình diễn lỗi. |
-| 6:40–8:00 | Chạy bộ ca chuẩn và benchmark n = 80. So sánh lượng công việc trên hai chu trình dài 80 và 79. |
